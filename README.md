@@ -43,16 +43,23 @@ cả hai đều chạy, không thiếu thư viện nào.
 Bộ 320 ảnh JPEG 1200×1600, cùng một máy ảnh, chạy trên Colab bậc miễn phí
 (Tesla T4, driver 580.82.07):
 
-| Bước | CPU (gói `apt`) | GPU (gói này) |
-|---|---|---|
-| `exhaustive_matcher` | **hơn 3 giờ, chưa xong** | **1.684 giây (28 phút)** |
+| Lệnh | Máy | Số cặp phải so | Thời gian | Tốc độ |
+|---|---|---|---|---|
+| `sequential_matcher` | CPU (gói `apt`) | ~3.000 | 7.800 giây (2h10p) | ~2,6 giây/cặp |
+| `exhaustive_matcher` | CPU (gói `apt`) | 51.040 | >3 giờ, **chưa xong** | — |
+| `exhaustive_matcher` | **T4 (gói này)** | 51.040 | **1.684 giây (28 phút)** | **~0,033 giây/cặp** |
 
-Nhanh hơn **ít nhất 6,4 lần**. Nói "ít nhất" vì lần chạy CPU chưa từng kết thúc —
-3 giờ chỉ là lúc bỏ cuộc, không phải lúc hoàn thành.
+Tính trên cùng khối lượng việc: **nhanh hơn khoảng 75-80 lần**.
 
-Vì sao vẫn mất 28 phút chứ không phải vài phút: 320 ảnh nghĩa là
-320 × 319 ÷ 2 = **51.040 cặp** phải so khớp. Đây là phép tính thực sự lớn,
-GPU rút ngắn nó chứ không xoá bỏ được nó.
+Đừng so thẳng "2h10p xuống 28 phút" rồi kết luận nhanh 4,6 lần — hai lệnh đó làm
+khối lượng việc khác hẳn nhau. `sequential_matcher` mặc định chỉ so mỗi ảnh với
+10 ảnh lân cận (`--SequentialMatching.overlap 10`, `loop_detection` tắt), còn
+`exhaustive_matcher` so tất cả 320 × 319 ÷ 2 = **51.040 cặp**, gấp khoảng 17 lần.
+
+Ngoài chuyện nhanh hơn, `exhaustive` còn cho mô hình **tốt hơn**: `sequential`
+giả định ảnh chụp theo thứ tự và chỉ ảnh gần nhau mới chồng lấn, nên với kiểu
+quét vòng quanh vật thể nó bỏ sót chỗ khép vòng — lúc đi hết một vòng quay lại
+điểm xuất phát. Bỏ sót chỗ đó thì mô hình bị trôi lệch.
 
 Cài đặt gói trên Colab (tải + giải nén + sẵn sàng chạy): **7 giây**.
 

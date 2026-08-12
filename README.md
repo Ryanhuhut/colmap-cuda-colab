@@ -4,6 +4,38 @@ Gói `.tar.gz` tự chứa, giải nén là chạy. Dựng ra để thay cho `ap
 trên Colab — bản `apt` **không kèm CUDA**, nên bước ghép ảnh chạy bằng CPU và
 rất chậm (320 ảnh: hơn 3 giờ chưa xong, trong khi GPU T4 nằm không).
 
+> ### Kho này chỉ là một mảnh
+>
+> Đây là **gói COLMAP** — nguyên liệu thô. Nếu bạn muốn cả quy trình đầy đủ đi từ
+> thư mục ảnh tới mô hình 3D xem được, gồm notebook Colab và app máy tính có giao
+> diện, thì sang đây:
+>
+> ## → **[img-3dpl](https://github.com/Ryanhuhut/img-3dpl)** — image to 3D pipeline
+>
+> *Quy trình đầy đủ, chạy được trên máy không có card đồ hoạ nào.*
+> [English](https://github.com/Ryanhuhut/img-3dpl/blob/main/README.md) ·
+> [Tiếng Việt](https://github.com/Ryanhuhut/img-3dpl/blob/main/README.vi.md)
+
+## Tải trực tiếp
+
+Bản mới nhất, luôn trỏ đúng bản cuối cùng:
+
+```
+https://github.com/Ryanhuhut/colmap-cuda-colab/releases/latest/download/colmap-3.13.0-cuda12.2-ubuntu2204-sm75.tar.gz
+```
+
+Bản ghim theo phiên bản, dùng khi cần chắc chắn lấy đúng bản này về sau:
+
+```
+https://github.com/Ryanhuhut/colmap-cuda-colab/releases/download/v3.13.0-cuda12.2-sm75/colmap-3.13.0-cuda12.2-ubuntu2204-sm75.tar.gz
+```
+
+Nặng 46MB (47.654.853 byte).
+
+```
+SHA256: 6c72e8535a780198ce5e56af01d9aac4447de32051cffa9a773733ebcd9ac317
+```
+
 ## Dùng trên Colab
 
 Dán vào một ô, chạy là xong:
@@ -31,7 +63,38 @@ trong gói, và file `colmap` được nhúng sẵn đường dẫn tìm chúng.
 | Hệ nền build | Ubuntu 22.04.3 |
 | Ceres Solver | 2.2.0 (tự build, liên kết tĩnh) |
 
-Chi tiết đầy đủ nằm trong `BUILD_INFO.txt` bên trong gói.
+### Toàn bộ thư viện có trong gói
+
+Gói này nhét sẵn **79 thư viện** để Colab khỏi phải cài gì. Đây là những thứ
+đáng kể, kèm phiên bản thật và giấy phép — bạn nên biết mình đang chạy cái gì:
+
+| Thư viện | Phiên bản | Vai trò | Giấy phép |
+|---|---|---|---|
+| [COLMAP](https://github.com/colmap/colmap) | 3.13.0 | Dựng cấu trúc từ chuyển động | BSD |
+| [CUDA Toolkit](https://developer.nvidia.com/cuda-toolkit) | 12.2.140 | Chạy tính toán trên GPU | NVIDIA EULA |
+| [Ceres Solver](https://github.com/ceres-solver/ceres-solver) | 2.2.0 | Tối ưu phi tuyến, tinh chỉnh mô hình | BSD |
+| [Eigen](https://eigen.tuxfamily.org) | 3.4.0 | Đại số tuyến tính | MPL2 |
+| [Boost](https://www.boost.org) | 1.74.0 | Đọc tham số dòng lệnh, đồ thị | Boost |
+| [PoseLib](https://github.com/PoseLib/PoseLib) | `f119951` | Giải bài toán vị trí camera | BSD |
+| [faiss](https://github.com/facebookresearch/faiss) | `36b7735` ([nhánh của ahojnnes](https://github.com/ahojnnes/faiss)) | Tìm hàng xóm gần nhất | MIT |
+| [SuiteSparse](https://people.engr.tamu.edu/davis/suitesparse.html) | 5.10.1 | Giải hệ ma trận thưa | LGPL/GPL |
+| [OpenBLAS](https://www.openblas.net) | 0.3.20 (bản `openmp`) | Đại số tuyến tính cơ bản | BSD |
+| [LAPACK](https://www.netlib.org/lapack/) | 3.10.0 | Đại số tuyến tính bậc cao | BSD |
+| [METIS](https://github.com/KarypisLab/METIS) | 5.1.0 | Chia nhỏ đồ thị | Apache 2.0 |
+| [CGAL](https://www.cgal.org) | 5.4 | Hình học tính toán | GPL/LGPL |
+| [FreeImage](https://freeimage.sourceforge.io) | 3.18.0 | Đọc ghi ảnh | FIPL/GPL |
+| [glog](https://github.com/google/glog) | 0.4.0 | Ghi nhật ký | BSD |
+| [gflags](https://github.com/gflags/gflags) | 2.2.2 | Xử lý cờ dòng lệnh | BSD |
+| [SQLite](https://www.sqlite.org) | 3.37.2 | Lưu database đặc trưng và cặp ảnh | Phạm vi công cộng |
+
+Kèm theo là các thư viện ảnh mà FreeImage kéo theo: libjpeg, libpng, libtiff,
+libwebp, libraw, OpenEXR, JPEG-XR — cùng zlib, OpenSSL, libcurl và libgomp.
+
+**Ba thứ cố ý KHÔNG nhét vào gói**, vì chúng phải đến từ chính máy đang chạy:
+`libc`, `libstdc++`, và quan trọng nhất là **`libcuda.so.1`** — trình điều khiển
+NVIDIA, bắt buộc lấy từ máy có GPU thật.
+
+Danh sách đầy đủ cả 79 thư viện nằm trong `BUILD_INFO.txt` bên trong gói.
 
 ### Chạy được ở đâu
 

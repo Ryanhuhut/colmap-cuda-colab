@@ -1,0 +1,6 @@
+# Thu muc build: hang GB file trung gian, khong dua len kho.
+# Ket qua cuoi cung (file .tar.gz) di theo GitHub Releases, khong theo kho.
+work/
+
+# File prompt goc: co thong tin ca nhan, kho nay cong khai nen khong dua len.
+prompt-bien-dich-colmap-cuda.md

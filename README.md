@@ -38,6 +38,24 @@ Chi tiết đầy đủ nằm trong `BUILD_INFO.txt` bên trong gói.
 Đã thử thật trên container Ubuntu **22.04 và 24.04 sạch trơn**, không cài thêm gì:
 cả hai đều chạy, không thiếu thư viện nào.
 
+### Đo thật trên Colab
+
+Bộ 320 ảnh JPEG 1200×1600, cùng một máy ảnh, chạy trên Colab bậc miễn phí
+(Tesla T4, driver 580.82.07):
+
+| Bước | CPU (gói `apt`) | GPU (gói này) |
+|---|---|---|
+| `exhaustive_matcher` | **hơn 3 giờ, chưa xong** | **1.684 giây (28 phút)** |
+
+Nhanh hơn **ít nhất 6,4 lần**. Nói "ít nhất" vì lần chạy CPU chưa từng kết thúc —
+3 giờ chỉ là lúc bỏ cuộc, không phải lúc hoàn thành.
+
+Vì sao vẫn mất 28 phút chứ không phải vài phút: 320 ảnh nghĩa là
+320 × 319 ÷ 2 = **51.040 cặp** phải so khớp. Đây là phép tính thực sự lớn,
+GPU rút ngắn nó chứ không xoá bỏ được nó.
+
+Cài đặt gói trên Colab (tải + giải nén + sẵn sàng chạy): **7 giây**.
+
 **Chỉ chạy trên GPU T4.** Nếu Colab cấp L4 hoặc A100 (bậc trả phí), gói này sẽ
 báo lỗi kiến trúc. Khi đó build lại với `CUDA_ARCH="75;80;89"` trong
 `02-build-colmap.sh`.
@@ -102,6 +120,23 @@ trên hệ mới, ngược lại thì không. Build trên 22.04 chạy được 
 
 **Đừng dùng COLMAP 4.x.** Bản 4.x đổi tên tham số dòng lệnh, mọi hướng dẫn và
 kịch bản viết theo cú pháp 3.x sẽ hỏng.
+
+**Ngay cả 3.13 cũng đã đổi tên tham số GPU.** Hầu hết hướng dẫn trên mạng viết
+theo cú pháp cũ và sẽ báo `unrecognised option`:
+
+| Cú pháp cũ (hỏng) | Cú pháp 3.13 (đúng) |
+|---|---|
+| `--SiftExtraction.use_gpu` | `--FeatureExtraction.use_gpu` |
+| `--SiftMatching.use_gpu` | `--FeatureMatching.use_gpu` |
+
+Cả hai mặc định đã là `1`, nên thường không cần ghi. Nhóm `--SiftExtraction.` và
+`--SiftMatching.` vẫn còn nhưng giờ chỉ chứa tham số thuật toán.
+
+Cách chắc ăn nhất là hỏi thẳng file `colmap`, đừng tin hướng dẫn trên mạng:
+
+```bash
+colmap feature_extractor -h | grep use_gpu
+```
 
 **`libgomp` phải nhét vào gói.** Nó là thư viện đa luồng OpenMP, Ubuntu trần
 không có sẵn. Bỏ sót nó thì gói chạy tốt trên máy build rồi sập trên Colab với

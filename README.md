@@ -43,23 +43,52 @@ cả hai đều chạy, không thiếu thư viện nào.
 Bộ 320 ảnh JPEG 1200×1600, cùng một máy ảnh, chạy trên Colab bậc miễn phí
 (Tesla T4, driver 580.82.07):
 
-| Lệnh | Máy | Số cặp phải so | Thời gian | Tốc độ |
+| Chạy ở đâu | Lệnh | Số cặp | Thời gian | Giây/cặp |
 |---|---|---|---|---|
-| `sequential_matcher` | CPU (gói `apt`) | ~3.000 | 7.800 giây (2h10p) | ~2,6 giây/cặp |
-| `exhaustive_matcher` | CPU (gói `apt`) | 51.040 | >3 giờ, **chưa xong** | — |
-| `exhaustive_matcher` | **T4 (gói này)** | 51.040 | **1.684 giây (28 phút)** | **~0,033 giây/cặp** |
+| Acer i3-1005G1, CPU | `sequential_matcher` | ~3.000 | 2.316 giây (38,6 phút) | 0,772 |
+| **Colab T4, gói này** | `exhaustive_matcher` | **51.040** | **1.684 giây (28 phút)** | **0,033** |
 
-Tính trên cùng khối lượng việc: **nhanh hơn khoảng 75-80 lần**.
+Tính trên cùng một đơn vị công việc: **nhanh hơn khoảng 23 lần**.
 
-Đừng so thẳng "2h10p xuống 28 phút" rồi kết luận nhanh 4,6 lần — hai lệnh đó làm
-khối lượng việc khác hẳn nhau. `sequential_matcher` mặc định chỉ so mỗi ảnh với
-10 ảnh lân cận (`--SequentialMatching.overlap 10`, `loop_detection` tắt), còn
-`exhaustive_matcher` so tất cả 320 × 319 ÷ 2 = **51.040 cặp**, gấp khoảng 17 lần.
+Con số đó chưa nói hết. Điều đáng kể hơn là `exhaustive_matcher` chuyển từ
+**bất khả thi** sang **làm được**:
+
+```
+Neu bat Acer chay exhaustive: 51.040 cap x 0,772 giay = ~10,9 gio
+Colab T4 voi goi nay        :                            28 phut
+```
+
+Đừng so thẳng "38 phút so với 28 phút" rồi kết luận GPU chỉ hơn chút đỉnh — hai
+bên làm khối lượng khác hẳn nhau. `sequential_matcher` mặc định chỉ so mỗi ảnh
+với 10 ảnh lân cận (`--SequentialMatching.overlap 10`, `loop_detection` tắt),
+còn `exhaustive_matcher` so tất cả 320 × 319 ÷ 2 = **51.040 cặp**, gấp 17 lần.
 
 Ngoài chuyện nhanh hơn, `exhaustive` còn cho mô hình **tốt hơn**: `sequential`
 giả định ảnh chụp theo thứ tự và chỉ ảnh gần nhau mới chồng lấn, nên với kiểu
 quét vòng quanh vật thể nó bỏ sót chỗ khép vòng — lúc đi hết một vòng quay lại
 điểm xuất phát. Bỏ sót chỗ đó thì mô hình bị trôi lệch.
+
+### Gói này KHÔNG chữa được gì
+
+Đo trên Acer i3-1005G1, toàn bộ quy trình 320 ảnh mất 2 giờ 34 phút:
+
+| Chặng | Thời gian | GPU có giúp không |
+|---|---|---|
+| `feature_extractor` | 9,1 phút | Có |
+| `sequential_matcher` | 38,6 phút | **Có, rất nhiều** |
+| `mapper` | **105,1 phút** | **Không** |
+| `image_undistorter` | 0,7 phút | — |
+
+Nút thắt lớn nhất của cả quy trình là `mapper`, và **GPU không rút ngắn được nó**.
+Dựng vị trí camera là bài toán tuần tự: thêm từng ảnh rồi tinh chỉnh lại toàn bộ,
+không chia nhỏ cho hàng nghìn nhân GPU được.
+
+Lưu ý: `--Mapper.ba_use_gpu` mặc định là `0` và **phải để nguyên như vậy** với gói
+này — Ceres trong gói cố ý build không kèm CUDA.
+
+Trên Colab bậc miễn phí (2 nhân) bước `mapper` còn có thể chậm hơn máy Acer 4 luồng.
+Cách dùng hợp lý: ghép ảnh trên Colab để lấy tốc độ GPU, rồi cân nhắc chạy `mapper`
+ở nơi có CPU khoẻ hơn.
 
 Cài đặt gói trên Colab (tải + giải nén + sẵn sàng chạy): **7 giây**.
 

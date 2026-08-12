@@ -1,44 +1,47 @@
-# COLMAP 3.13.0 có CUDA — gói dùng lại cho Google Colab
+# COLMAP 3.13.0 with CUDA — a reusable package for Google Colab
 
-Gói `.tar.gz` tự chứa, giải nén là chạy. Dựng ra để thay cho `apt install colmap`
-trên Colab — bản `apt` **không kèm CUDA**, nên bước ghép ảnh chạy bằng CPU và
-rất chậm (320 ảnh: hơn 3 giờ chưa xong, trong khi GPU T4 nằm không).
+[Bản tiếng Việt → README.vi.md](README.vi.md)
 
-> ### Kho này chỉ là một mảnh
+A self-contained `.tar.gz`: unpack it and it runs. Built as a replacement for
+`apt install colmap` on Colab, because the `apt` package is **compiled without
+CUDA**. Without CUDA, matching runs on the CPU — 320 photos took over three
+hours and still had not finished, while the T4 sat idle.
+
+> ### This repository is only one piece
 >
-> Đây là **gói COLMAP** — nguyên liệu thô. Nếu bạn muốn cả quy trình đầy đủ đi từ
-> thư mục ảnh tới mô hình 3D xem được, gồm notebook Colab và app máy tính có giao
-> diện, thì sang đây:
+> What you get here is the **COLMAP binary** — the raw ingredient. If you want
+> the whole pipeline, from a folder of photos to a 3D model you can look at,
+> including Colab notebooks and a desktop app with a real interface:
 >
 > ## → **[img-3dpl](https://github.com/Ryanhuhut/img-3dpl)** — image to 3D pipeline
 >
-> *Quy trình đầy đủ, chạy được trên máy không có card đồ hoạ nào.*
+> *The full pipeline, running on a machine with no working graphics card.*
 > [English](https://github.com/Ryanhuhut/img-3dpl/blob/main/README.md) ·
 > [Tiếng Việt](https://github.com/Ryanhuhut/img-3dpl/blob/main/README.vi.md)
 
-## Tải trực tiếp
+## Download
 
-Bản mới nhất, luôn trỏ đúng bản cuối cùng:
+Always the newest build:
 
 ```
 https://github.com/Ryanhuhut/colmap-cuda-colab/releases/latest/download/colmap-3.13.0-cuda12.2-ubuntu2204-sm75.tar.gz
 ```
 
-Bản ghim theo phiên bản, dùng khi cần chắc chắn lấy đúng bản này về sau:
+Pinned to this exact version, for reproducing a result later:
 
 ```
 https://github.com/Ryanhuhut/colmap-cuda-colab/releases/download/v3.13.0-cuda12.2-sm75/colmap-3.13.0-cuda12.2-ubuntu2204-sm75.tar.gz
 ```
 
-Nặng 46MB (47.654.853 byte).
+46 MB (47,654,853 bytes).
 
 ```
 SHA256: 6c72e8535a780198ce5e56af01d9aac4447de32051cffa9a773733ebcd9ac317
 ```
 
-## Dùng trên Colab
+## Using it on Colab
 
-Dán vào một ô, chạy là xong:
+Paste this into a cell and run it:
 
 ```python
 !wget -q https://github.com/Ryanhuhut/colmap-cuda-colab/releases/latest/download/colmap-3.13.0-cuda12.2-ubuntu2204-sm75.tar.gz -O /tmp/colmap.tar.gz
@@ -48,205 +51,214 @@ import os; os.environ["PATH"] = "/opt/colmap-cuda/bin:" + os.environ["PATH"]
 !colmap -h | head -3
 ```
 
-Dòng cuối phải in ra chữ **`with CUDA`**. Nếu không thấy, gói chưa nạp đúng.
+The last line must print **`with CUDA`**. If it does not, the package did not
+load correctly.
 
-Không cần `apt install` gì thêm, không cần `ldconfig`. Mọi thư viện đã nằm sẵn
-trong gói, và file `colmap` được nhúng sẵn đường dẫn tìm chúng.
+No `apt install`, no `ldconfig`. Every library is already inside the package, and
+the `colmap` binary carries the path to find them. The whole cell takes about
+**7 seconds**.
 
-## Gói này là gì
+## What is in the package
 
-| Thành phần | Phiên bản |
+| Component | Version |
 |---|---|
 | COLMAP | 3.13.0 (commit `0b31f98`) |
 | CUDA Toolkit | 12.2.140 |
-| Kiến trúc GPU | `sm_75` — **chỉ NVIDIA T4** |
-| Hệ nền build | Ubuntu 22.04.3 |
-| Ceres Solver | 2.2.0 (tự build, liên kết tĩnh) |
+| GPU architecture | `sm_75` — **NVIDIA T4 only** |
+| Build host | Ubuntu 22.04.3 |
+| Ceres Solver | 2.2.0 (built from source, statically linked) |
 
-### Toàn bộ thư viện có trong gói
+### Every library inside
 
-Gói này nhét sẵn **79 thư viện** để Colab khỏi phải cài gì. Đây là những thứ
-đáng kể, kèm phiên bản thật và giấy phép — bạn nên biết mình đang chạy cái gì:
+The package bundles **79 shared libraries** so that Colab needs to install
+nothing. These are the ones that matter, with real versions and licenses — you
+should be able to see what you are running:
 
-| Thư viện | Phiên bản | Vai trò | Giấy phép |
+| Library | Version | Role | License |
 |---|---|---|---|
-| [COLMAP](https://github.com/colmap/colmap) | 3.13.0 | Dựng cấu trúc từ chuyển động | BSD |
-| [CUDA Toolkit](https://developer.nvidia.com/cuda-toolkit) | 12.2.140 | Chạy tính toán trên GPU | NVIDIA EULA |
-| [Ceres Solver](https://github.com/ceres-solver/ceres-solver) | 2.2.0 | Tối ưu phi tuyến, tinh chỉnh mô hình | BSD |
-| [Eigen](https://eigen.tuxfamily.org) | 3.4.0 | Đại số tuyến tính | MPL2 |
-| [Boost](https://www.boost.org) | 1.74.0 | Đọc tham số dòng lệnh, đồ thị | Boost |
-| [PoseLib](https://github.com/PoseLib/PoseLib) | `f119951` | Giải bài toán vị trí camera | BSD |
-| [faiss](https://github.com/facebookresearch/faiss) | `36b7735` ([nhánh của ahojnnes](https://github.com/ahojnnes/faiss)) | Tìm hàng xóm gần nhất | MIT |
-| [SuiteSparse](https://people.engr.tamu.edu/davis/suitesparse.html) | 5.10.1 | Giải hệ ma trận thưa | LGPL/GPL |
-| [OpenBLAS](https://www.openblas.net) | 0.3.20 (bản `openmp`) | Đại số tuyến tính cơ bản | BSD |
-| [LAPACK](https://www.netlib.org/lapack/) | 3.10.0 | Đại số tuyến tính bậc cao | BSD |
-| [METIS](https://github.com/KarypisLab/METIS) | 5.1.0 | Chia nhỏ đồ thị | Apache 2.0 |
-| [CGAL](https://www.cgal.org) | 5.4 | Hình học tính toán | GPL/LGPL |
-| [FreeImage](https://freeimage.sourceforge.io) | 3.18.0 | Đọc ghi ảnh | FIPL/GPL |
-| [glog](https://github.com/google/glog) | 0.4.0 | Ghi nhật ký | BSD |
-| [gflags](https://github.com/gflags/gflags) | 2.2.2 | Xử lý cờ dòng lệnh | BSD |
-| [SQLite](https://www.sqlite.org) | 3.37.2 | Lưu database đặc trưng và cặp ảnh | Phạm vi công cộng |
+| [COLMAP](https://github.com/colmap/colmap) | 3.13.0 | Structure from motion | BSD |
+| [CUDA Toolkit](https://developer.nvidia.com/cuda-toolkit) | 12.2.140 | GPU compute | NVIDIA EULA |
+| [Ceres Solver](https://github.com/ceres-solver/ceres-solver) | 2.2.0 | Non-linear optimisation, bundle adjustment | BSD |
+| [Eigen](https://eigen.tuxfamily.org) | 3.4.0 | Linear algebra | MPL2 |
+| [Boost](https://www.boost.org) | 1.74.0 | Command line parsing, graphs | Boost |
+| [PoseLib](https://github.com/PoseLib/PoseLib) | `f119951` | Camera pose solvers | BSD |
+| [faiss](https://github.com/facebookresearch/faiss) | `36b7735` ([ahojnnes fork](https://github.com/ahojnnes/faiss)) | Nearest-neighbour search | MIT |
+| [SuiteSparse](https://people.engr.tamu.edu/davis/suitesparse.html) | 5.10.1 | Sparse matrix solvers | LGPL/GPL |
+| [OpenBLAS](https://www.openblas.net) | 0.3.20 (`openmp` build) | Basic linear algebra | BSD |
+| [LAPACK](https://www.netlib.org/lapack/) | 3.10.0 | Higher-level linear algebra | BSD |
+| [METIS](https://github.com/KarypisLab/METIS) | 5.1.0 | Graph partitioning | Apache 2.0 |
+| [CGAL](https://www.cgal.org) | 5.4 | Computational geometry | GPL/LGPL |
+| [FreeImage](https://freeimage.sourceforge.io) | 3.18.0 | Image reading and writing | FIPL/GPL |
+| [glog](https://github.com/google/glog) | 0.4.0 | Logging | BSD |
+| [gflags](https://github.com/gflags/gflags) | 2.2.2 | Flag handling | BSD |
+| [SQLite](https://www.sqlite.org) | 3.37.2 | The feature and match database | Public domain |
 
-Kèm theo là các thư viện ảnh mà FreeImage kéo theo: libjpeg, libpng, libtiff,
-libwebp, libraw, OpenEXR, JPEG-XR — cùng zlib, OpenSSL, libcurl và libgomp.
+Plus the image codecs FreeImage pulls in: libjpeg, libpng, libtiff, libwebp,
+libraw, OpenEXR, JPEG-XR — along with zlib, OpenSSL, libcurl and libgomp.
 
-**Ba thứ cố ý KHÔNG nhét vào gói**, vì chúng phải đến từ chính máy đang chạy:
-`libc`, `libstdc++`, và quan trọng nhất là **`libcuda.so.1`** — trình điều khiển
-NVIDIA, bắt buộc lấy từ máy có GPU thật.
+**Three things are deliberately NOT bundled**, because they have to come from the
+machine actually running the code: `libc`, `libstdc++`, and most importantly
+**`libcuda.so.1`** — the NVIDIA driver, which must come from a machine that owns
+a real GPU.
 
-Danh sách đầy đủ cả 79 thư viện nằm trong `BUILD_INFO.txt` bên trong gói.
+The complete list of all 79 libraries is in `BUILD_INFO.txt` inside the package.
 
-### Chạy được ở đâu
+### Where it runs
 
-Đã thử thật trên container Ubuntu **22.04 và 24.04 sạch trơn**, không cài thêm gì:
-cả hai đều chạy, không thiếu thư viện nào.
+Tested on clean Ubuntu **22.04 and 24.04** containers with nothing else
+installed. Both work, with no missing libraries.
 
-### Đo thật trên Colab
+### Measured on Colab
 
-Bộ 320 ảnh JPEG 1200×1600, cùng một máy ảnh, chạy trên Colab bậc miễn phí
-(Tesla T4, driver 580.82.07):
+320 JPEG photos at 1200x1600, one camera, on free-tier Colab (Tesla T4, driver
+580.82.07):
 
-| Chạy ở đâu | Lệnh | Số cặp | Thời gian | Giây/cặp |
+| Machine | Command | Pairs | Time | Seconds per pair |
 |---|---|---|---|---|
-| Acer i3-1005G1, CPU | `sequential_matcher` | ~3.000 | 2.316 giây (38,6 phút) | 0,772 |
-| **Colab T4, gói này** | `exhaustive_matcher` | **51.040** | **1.684 giây (28 phút)** | **0,033** |
+| Acer i3-1005G1, CPU | `sequential_matcher` | ~3,000 | 2,316 s (38.6 min) | 0.772 |
+| **Colab T4, this package** | `exhaustive_matcher` | **51,040** | **1,684 s (28 min)** | **0.033** |
 
-Tính trên cùng một đơn vị công việc: **nhanh hơn khoảng 23 lần**.
+On equal work: about **23x faster**.
 
-Con số đó chưa nói hết. Điều đáng kể hơn là `exhaustive_matcher` chuyển từ
-**bất khả thi** sang **làm được**:
+That number understates it. What actually changed is that `exhaustive_matcher`
+went from **impossible** to **routine**:
 
 ```
-Neu bat Acer chay exhaustive: 51.040 cap x 0,772 giay = ~10,9 gio
-Colab T4 voi goi nay        :                            28 phut
+Acer running exhaustive: 51,040 pairs x 0.772 s = ~10.9 hours
+Colab T4 with this package:                        28 minutes
 ```
 
-Đừng so thẳng "38 phút so với 28 phút" rồi kết luận GPU chỉ hơn chút đỉnh — hai
-bên làm khối lượng khác hẳn nhau. `sequential_matcher` mặc định chỉ so mỗi ảnh
-với 10 ảnh lân cận (`--SequentialMatching.overlap 10`, `loop_detection` tắt),
-còn `exhaustive_matcher` so tất cả 320 × 319 ÷ 2 = **51.040 cặp**, gấp 17 lần.
+Do not read "38 minutes versus 28 minutes" as the GPU winning by a hair — the two
+runs did wildly different amounts of work. `sequential_matcher` compares each
+photo with only its 10 neighbours (`--SequentialMatching.overlap 10`, loop
+detection off), while `exhaustive_matcher` compares all
+320 x 319 / 2 = **51,040 pairs**, seventeen times more.
 
-Ngoài chuyện nhanh hơn, `exhaustive` còn cho mô hình **tốt hơn**: `sequential`
-giả định ảnh chụp theo thứ tự và chỉ ảnh gần nhau mới chồng lấn, nên với kiểu
-quét vòng quanh vật thể nó bỏ sót chỗ khép vòng — lúc đi hết một vòng quay lại
-điểm xuất phát. Bỏ sót chỗ đó thì mô hình bị trôi lệch.
+Beyond speed, `exhaustive` gives a **better** model. `sequential` assumes photos
+come in order and that only nearby ones overlap, so when you orbit an object it
+never notices the last photo overlapping the first. That missed loop closure lets
+the reconstruction drift.
 
-### Gói này KHÔNG chữa được gì
+### What this package does NOT fix
 
-Đo trên Acer i3-1005G1, toàn bộ quy trình 320 ảnh mất 2 giờ 34 phút:
+Measured on the Acer i3-1005G1: the full pipeline over 320 photos took 2 hours
+34 minutes.
 
-| Chặng | Thời gian | GPU có giúp không |
+| Stage | Time | Does a GPU help? |
 |---|---|---|
-| `feature_extractor` | 9,1 phút | Có |
-| `sequential_matcher` | 38,6 phút | **Có, rất nhiều** |
-| `mapper` | **105,1 phút** | **Không** |
-| `image_undistorter` | 0,7 phút | — |
+| `feature_extractor` | 9.1 min | Yes |
+| `sequential_matcher` | 38.6 min | **Yes, enormously** |
+| `mapper` | **105.1 min** | **No** |
+| `image_undistorter` | 0.7 min | — |
 
-Nút thắt lớn nhất của cả quy trình là `mapper`, và **GPU không rút ngắn được nó**.
-Dựng vị trí camera là bài toán tuần tự: thêm từng ảnh rồi tinh chỉnh lại toàn bộ,
-không chia nhỏ cho hàng nghìn nhân GPU được.
+The largest single cost is `mapper`, and **a GPU does not shorten it**. Building
+camera positions is sequential: add one image, re-optimise everything, repeat. It
+does not split across thousands of GPU cores.
 
-Lưu ý: `--Mapper.ba_use_gpu` mặc định là `0` và **phải để nguyên như vậy** với gói
-này — Ceres trong gói cố ý build không kèm CUDA.
+Note that `--Mapper.ba_use_gpu` defaults to `0` and **must stay that way** with
+this package — the bundled Ceres is deliberately built without CUDA.
 
-Trên Colab bậc miễn phí (2 nhân) bước `mapper` còn có thể chậm hơn máy Acer 4 luồng.
-Cách dùng hợp lý: ghép ảnh trên Colab để lấy tốc độ GPU, rồi cân nhắc chạy `mapper`
-ở nơi có CPU khoẻ hơn.
+On free-tier Colab, with its two cores, `mapper` may well be *slower* than a
+four-thread laptop. A sensible split: match on Colab for the GPU, then run
+`mapper` wherever you have more CPU.
 
-Cài đặt gói trên Colab (tải + giải nén + sẵn sàng chạy): **7 giây**.
-
-**Chỉ chạy trên GPU T4.** Nếu Colab cấp L4 hoặc A100 (bậc trả phí), gói này sẽ
-báo lỗi kiến trúc. Khi đó build lại với `CUDA_ARCH="75;80;89"` trong
+**T4 only.** If Colab hands you an L4 or A100 (paid tiers), this package fails
+with a CUDA architecture error. Rebuild with `CUDA_ARCH="75;80;89"` in
 `02-build-colmap.sh`.
 
-### Không có gì
+### What is missing on purpose
 
-- Không có giao diện đồ hoạ (`GUI_ENABLED=OFF`) — chỉ chạy dòng lệnh
-- Không có OpenGL (`OPENGL_ENABLED=OFF`)
-- Không có file `.a` và thư mục `include/` — không dùng để biên dịch phần mềm
-  khác dựa trên COLMAP được
+- No graphical interface (`GUI_ENABLED=OFF`) — command line only
+- No OpenGL (`OPENGL_ENABLED=OFF`)
+- No `.a` files and no `include/` — you cannot compile other software against it
 
-## Build lại thế nào
+## Building it yourself
 
-Cần: máy Linux có Docker, ~20GB đĩa trống. **Không cần GPU** — biên dịch chỉ cần
-`nvcc`, thứ nằm sẵn trong image nền.
+You need: a Linux machine with Docker and about 20 GB of free disk.
+**No GPU required** — compiling only needs `nvcc`, which lives inside the base
+image.
 
 ```bash
-# 1. Image chứa công cụ biên dịch (~10 phút)
+# 1. Image holding the build tools (about 10 minutes)
 docker build -f Dockerfile.builder -t colmap-builder:cuda12.2-u2204 .
 mkdir -p work
 
-# 2. Tải sẵn PoseLib + faiss trên máy thật.
-#    BẮT BUỘC làm bước này: nếu để CMake tự tải từ trong container thì rất dễ
-#    timeout khi mạng tới GitHub chập chờn.
+# 2. Download PoseLib and faiss on the host first.
+#    Do not skip this: letting CMake fetch them from inside the container
+#    times out easily when the connection to GitHub is unreliable.
 mkdir -p work/dl && cd work/dl
 curl -L -o poselib.zip https://github.com/PoseLib/PoseLib/archive/f119951fca625133112acde48daffa5f20eba451.zip
 curl -L -o faiss.zip   https://github.com/ahojnnes/faiss/archive/36b77353dc435383e0c23a709e7997a29d049041.zip
 cd .. && unzip -q dl/poselib.zip && unzip -q dl/faiss.zip
 mv PoseLib-* src-poselib && mv faiss-* src-faiss && cd ..
 
-# 3. Ceres 2.2.0 (~7 phút)
+# 3. Ceres 2.2.0 (about 7 minutes)
 docker run -i --rm -e JOBS=3 -v "$PWD/work:/work:z" \
     colmap-builder:cuda12.2-u2204 bash -s < 01-build-ceres.sh
 
-# 4. COLMAP (~22 phút trên máy 4 luồng)
+# 4. COLMAP (about 22 minutes on 4 threads)
 docker run -i --rm -e JOBS=3 -v "$PWD/work:/work:z" \
     colmap-builder:cuda12.2-u2204 bash -s < 02-build-colmap.sh
 
-# 5. Đóng gói
+# 5. Package it
 docker run -i --rm -v "$PWD/work:/work:z" \
     colmap-builder:cuda12.2-u2204 bash -s < 03-package.sh
 
-# 6. Trả quyền sở hữu file về mình (container tạo file bằng root)
+# 6. Take ownership back (the container writes as root)
 docker run --rm -v "$PWD/work:/work:z" \
     colmap-builder:cuda12.2-u2204 chown -R "$(id -u):$(id -g)" /work
 ```
 
-Kết quả nằm ở `work/dist/`.
+The result lands in `work/dist/`.
 
-Trên Fedora hoặc bất kỳ hệ nào bật SELinux, **hậu tố `:z` khi mount là bắt buộc**,
-thiếu là `Permission denied`.
+On Fedora, or any system with SELinux enabled, **the `:z` suffix on mounts is
+mandatory**. Without it you get `Permission denied`.
 
-## Những cái bẫy đã gặp, ghi lại để khỏi vấp lại
+## Traps hit along the way, written down so nobody repeats them
 
-**Ceres trong Ubuntu 22.04 quá cũ.** COLMAP 3.13 dùng `ceres::Manifold`, chỉ có
-từ Ceres 2.1 trở lên. Ubuntu 22.04 chỉ có 2.0.0. Bắt buộc tự build Ceres. Build
-kiểu **tĩnh** để Colab khỏi phải cài Ceres — nếu build kiểu động thì file `colmap`
-sẽ đòi đúng `libceres.so.4`, thứ Colab không có.
+**Ceres in Ubuntu 22.04 is too old.** COLMAP 3.13 uses `ceres::Manifold`, which
+arrived in Ceres 2.1. Ubuntu 22.04 ships 2.0.0, so Ceres has to be built from
+source. Build it **statically** so Colab needs no Ceres at all — build it shared
+and the binary demands `libceres.so.4`, which Colab does not have.
 
-**Đừng build trên Ubuntu 24.04.** Chương trình biên dịch trên hệ cũ chạy được
-trên hệ mới, ngược lại thì không. Build trên 22.04 chạy được cả hai.
+**Do not build on Ubuntu 24.04.** Binaries compiled on an older system run on
+newer ones, not the reverse. Building on 22.04 produces something that runs on
+both.
 
-**Đừng dùng COLMAP 4.x.** Bản 4.x đổi tên tham số dòng lệnh, mọi hướng dẫn và
-kịch bản viết theo cú pháp 3.x sẽ hỏng.
+**Do not use COLMAP 4.x.** It renamed command line options; every tutorial and
+script written for 3.x breaks.
 
-**Ngay cả 3.13 cũng đã đổi tên tham số GPU.** Hầu hết hướng dẫn trên mạng viết
-theo cú pháp cũ và sẽ báo `unrecognised option`:
+**Even 3.13 renamed the GPU flags.** Most guides online use the old spelling and
+will fail with `unrecognised option`:
 
-| Cú pháp cũ (hỏng) | Cú pháp 3.13 (đúng) |
+| Old, broken | Correct for 3.13 |
 |---|---|
 | `--SiftExtraction.use_gpu` | `--FeatureExtraction.use_gpu` |
 | `--SiftMatching.use_gpu` | `--FeatureMatching.use_gpu` |
 
-Cả hai mặc định đã là `1`, nên thường không cần ghi. Nhóm `--SiftExtraction.` và
-`--SiftMatching.` vẫn còn nhưng giờ chỉ chứa tham số thuật toán.
+Both already default to `1`, so you usually need neither. The
+`--SiftExtraction.` and `--SiftMatching.` groups still exist, but now hold only
+algorithm parameters.
 
-Cách chắc ăn nhất là hỏi thẳng file `colmap`, đừng tin hướng dẫn trên mạng:
+The reliable move is to ask the binary rather than the internet:
 
 ```bash
 colmap feature_extractor -h | grep use_gpu
 ```
 
-**`libgomp` phải nhét vào gói.** Nó là thư viện đa luồng OpenMP, Ubuntu trần
-không có sẵn. Bỏ sót nó thì gói chạy tốt trên máy build rồi sập trên Colab với
+**`libgomp` must be bundled.** It is the OpenMP threading runtime, and bare
+Ubuntu images do not carry it. Miss it and the package runs perfectly on your
+build machine, then dies on Colab with
 `error while loading shared libraries: libgomp.so.1`.
 
-**`libcuda.so.1` tuyệt đối không được nhét vào gói.** Đó là trình điều khiển
-card, phải lấy từ chính máy có GPU.
+**`libcuda.so.1` must never be bundled.** That is the driver; it has to come from
+the machine with the actual GPU.
 
-**Cần cờ `-Wl,--disable-new-dtags`.** Không có nó, đường dẫn nhúng chỉ áp dụng
-cho thư viện `colmap` gọi trực tiếp, không áp dụng cho thư viện gọi lồng nhau
-(ví dụ `libcholmod` cần `libamd`) → sập trên máy khác.
+**The `-Wl,--disable-new-dtags` flag is required.** Without it, the embedded
+library path applies only to libraries `colmap` loads directly, not to libraries
+loaded by those libraries — `libcholmod` needs `libamd`, for instance. The result
+works on the build machine and fails everywhere else.
 
-**Tắt `IPO_ENABLED`.** Tối ưu lúc liên kết ngốn RAM rất nặng; máy build 11GB
-RAM dễ bị hệ điều hành giết tiến trình sau cả tiếng biên dịch.
+**Turn `IPO_ENABLED` off.** Link-time optimisation is extremely memory hungry; on
+an 11 GB build machine the kernel is likely to kill the linker after an hour of
+compiling.
